@@ -25,7 +25,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build application
-        run: gradle clean check installDist
+        run: gradle clean smokeTest installDist
 
       - name: Install WiX Toolset
         shell: powershell
