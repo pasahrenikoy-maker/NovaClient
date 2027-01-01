@@ -2,7 +2,7 @@ name: Build NovaClient Windows EXE
 
 on:
   push:
-    branches: [main]
+    branches: [main, nova-studio-visuals]
   workflow_dispatch:
 
 permissions:
@@ -24,8 +24,8 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build application
-        run: gradle clean installDist
+      - name: Build application and test attachment
+        run: gradle clean smokeTest attachSmokeTest installDist
 
       - name: Install WiX Toolset
         shell: powershell
@@ -35,7 +35,7 @@ jobs:
         shell: powershell
         run: |
           $app = "build\install\NovaClient-26.4.1"
-          jpackage --type exe --name NovaClient --app-version 0.1.0 --vendor "NovaClient" --input "$app\lib" --main-jar "NovaClient-26.4.1-0.1.0.jar" --main-class dev.novaclient.Launcher --dest build\installer --win-menu --win-shortcut --win-dir-chooser
+          jpackage --type exe --name NovaClient --app-version 0.2.0 --vendor "NovaClient" --input "$app\lib" --main-jar "NovaClient-26.4.1-0.2.0.jar" --main-class dev.novaclient.Launcher --add-modules "java.desktop,jdk.attach,java.instrument,java.management" --dest build\installer --win-menu --win-shortcut --win-dir-chooser
 
       - name: Upload EXE installer
         uses: actions/upload-artifact@v4
