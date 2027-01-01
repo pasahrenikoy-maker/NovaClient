@@ -1,0 +1,20 @@
+plugins {
+    id 'application'
+}
+
+group = 'dev.novaclient'
+version = '0.1.0'
+
+repositories { mavenCentral() }
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+application {
+    mainClass = 'dev.novaclient.Launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
