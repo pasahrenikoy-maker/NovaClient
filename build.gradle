@@ -29,3 +29,10 @@ tasks.register('smokeTest', JavaExec) {
 tasks.named('check') {
     dependsOn tasks.named('smokeTest')
 }
+
+// The dependency-free smoke test runs through JavaExec, not JUnit discovery.
+tasks.named('test', Test) {
+    if (hasProperty('failOnNoDiscoveredTests')) {
+        failOnNoDiscoveredTests = false
+    }
+}
