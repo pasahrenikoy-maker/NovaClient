@@ -1,0 +1,46 @@
+name: Build NovaClient Windows EXE
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build application
+        run: gradle clean installDist
+
+      - name: Install WiX Toolset
+        shell: powershell
+        run: choco install wixtoolset --yes --no-progress
+
+      - name: Package Windows installer
+        shell: powershell
+        run: |
+          $app = "build\install\NovaClient-26.4.1"
+          jpackage --type exe --name NovaClient --app-version 0.1.0 --vendor "NovaClient" --input "$app\lib" --main-jar "NovaClient-26.4.1-0.1.0.jar" --main-class dev.novaclient.Launcher --dest build\installer --win-menu --win-shortcut --win-dir-chooser
+
+      - name: Upload EXE installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: NovaClient-Windows-EXE
+          path: build/installer/*.exe
+          if-no-files-found: error
+          retention-days: 30
