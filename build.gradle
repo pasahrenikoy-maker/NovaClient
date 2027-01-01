@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'dev.novaclient'
-version = '0.1.0'
+version = '0.2.0'
 
 repositories { mavenCentral() }
 
@@ -19,6 +19,18 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+tasks.named('jar', Jar) {
+    manifest {
+        attributes('Main-Class': 'dev.novaclient.Launcher',
+                   'Agent-Class': 'dev.novaclient.NovaAgent')
+    }
+}
+
+tasks.named('run', JavaExec) {
+    dependsOn tasks.named('jar')
+    classpath = files(tasks.named('jar').flatMap { it.archiveFile }) + configurations.runtimeClasspath
+}
+
 tasks.register('smokeTest', JavaExec) {
     dependsOn testClasses
     classpath = sourceSets.test.runtimeClasspath
@@ -26,13 +38,19 @@ tasks.register('smokeTest', JavaExec) {
     systemProperty 'java.awt.headless', 'true'
 }
 
+tasks.register('attachSmokeTest', JavaExec) {
+    dependsOn tasks.named('jar'), testClasses
+    classpath = files(tasks.named('jar').flatMap { it.archiveFile }) + sourceSets.test.output
+    mainClass = 'dev.novaclient.AttachSmokeTest'
+    args sourceSets.test.output.classesDirs.asPath
+    systemProperty 'java.awt.headless', 'true'
+}
+
 tasks.named('check') {
     dependsOn tasks.named('smokeTest')
 }
 
-// The dependency-free smoke test runs through JavaExec, not JUnit discovery.
 tasks.named('test', Test) {
-    if (hasProperty('failOnNoDiscoveredTests')) {
-        failOnNoDiscoveredTests = false
-    }
+    // All current tests use a dependency-free main method instead of JUnit.
+    enabled = false
 }

@@ -24,6 +24,7 @@ public final class Launcher {
     private static final Color BG = Palette.BG, PANEL = Palette.SURFACE, FIELD = Palette.FIELD;
     private static final Color TEXT = Palette.TEXT, MUTED = Palette.MUTED, EDGE = Palette.EDGE;
     private final ClientModel model;
+    private final boolean attached;
     private final Timer saveTimer;
     private final PreviewPanel preview;
     private final JPanel moduleList = new ScrollColumn();
@@ -48,7 +49,10 @@ public final class Launcher {
         });
     }
 
-    Launcher(Path path) {
+    Launcher(Path path) { this(path, false); }
+
+    Launcher(Path path, boolean attached) {
+        this.attached = attached;
         model = new ClientModel(path);
         String error = null;
         try { model.load(); } catch (IOException ex) { error = "Profile not loaded: " + ex.getMessage(); }
@@ -64,8 +68,8 @@ public final class Launcher {
     JPanel content() { return root; }
     private Color accent() { return Palette.of(model.theme()).accent(); }
 
-    private void show() {
-        frame = new JFrame("NovaClient — Studio");
+    void show() {
+        frame = new JFrame(attached ? "NovaClient — Attached Preview" : "NovaClient — Studio");
         frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         frame.setContentPane(root);
         frame.setMinimumSize(new Dimension(1150, 680));
@@ -108,7 +112,7 @@ public final class Launcher {
         footer.setOpaque(false);
         status = label("Local profile ready", 11, Palette.GREEN, Font.PLAIN);
         footer.add(status, BorderLayout.CENTER);
-        footer.add(label("DESKTOP PROTOTYPE  /  NO GAME CONNECTION", 10, MUTED, Font.BOLD), BorderLayout.EAST);
+        footer.add(label(attached ? "ATTACHED JVM  /  PREVIEW ONLY" : "DESKTOP PROTOTYPE  /  NO GAME CONNECTION", 10, MUTED, Font.BOLD), BorderLayout.EAST);
         footer.setBorder(new EmptyBorder(0, 3, 0, 3));
         pane.add(footer, BorderLayout.SOUTH);
         return pane;
@@ -136,7 +140,7 @@ public final class Launcher {
         JPanel wordmark=column();
         wordmark.add(label("NOVA  /  STUDIO", 19, TEXT, Font.BOLD));
         wordmark.add(Box.createVerticalStrut(3));
-        wordmark.add(label("Minecraft Java 26.4.1  ·  Desktop preview", 11, MUTED, Font.PLAIN));
+        wordmark.add(label(attached ? "Minecraft Java  ·  Attached preview" : "Minecraft Java 26.4.1  ·  Desktop preview", 11, MUTED, Font.PLAIN));
         logo.add(wordmark);
         header.add(logo, BorderLayout.WEST);
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 4));
@@ -160,6 +164,11 @@ public final class Launcher {
         FlatButton config=new FlatButton("Profiles", false);
         config.addActionListener(e->navigate("Misc"));
         actions.add(config);
+        if (!attached) {
+            FlatButton inject = new FlatButton("Inject", false);
+            inject.addActionListener(e -> new InjectorDialog(frame).setVisible(true));
+            actions.add(inject);
+        }
         header.add(actions, BorderLayout.EAST);
         return header;
     }
